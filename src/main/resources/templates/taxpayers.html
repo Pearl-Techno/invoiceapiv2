@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::#content})}">
+<head>
+    <title>Tax Payers - Invoice Management System</title>
+</head>
+<body>
+    <div id="content">
+        <div class="row">
+            <div class="col-xs-12">
+                <div class="box">
+                    <div class="box-header">
+                        <h3 class="box-title">Tax Payer Management</h3>
+                        <div class="box-tools">
+                            <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#addTaxPayerModal">
+                                <i class="fa fa-plus"></i> Add Tax Payer
+                            </button>
+                        </div>
+                    </div>
+                    <!-- /.box-header -->
+                    <div class="box-body table-responsive no-padding">
+                        <table class="table table-hover" id="taxpayersTable">
+                            <thead>
+                                <tr>
+                                    <th>TIN</th>
+                                    <th>Tax Payer Name</th>
+                                    <th>Business Name</th>
+                                    <th>Business Address</th>
+                                    <th>Registration Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="taxpayer : ${taxpayers}">
+                                    <td th:text="${taxpayer.tin}">123456789</td>
+                                    <td th:text="${taxpayer.taxPayerName}">John Doe</td>
+                                    <td th:text="${taxpayer.businessName}">Business Name</td>
+                                    <td th:text="${taxpayer.businessAddress}">Business Address</td>
+                                    <td th:text="${#dates.format(taxpayer.registrationDate, 'yyyy-MM-dd')}">2023-01-01</td>
+                                    <td>
+                                        <span class="label label-success" th:if="${taxpayer.status == 'ACTIVE'}">Active</span>
+                                        <span class="label label-warning" th:if="${taxpayer.status == 'PENDING'}">Pending</span>
+                                        <span class="label label-danger" th:if="${taxpayer.status == 'SUSPENDED'}">Suspended</span>
+                                    </td>
+                                    <td>
+                                        <a href="#" class="btn btn-xs btn-primary">View</a>
+                                        <a href="#" class="btn btn-xs btn-info">Edit</a>
+                                        <a href="#" class="btn btn-xs btn-danger">Delete</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- /.box-body -->
+                    <div class="box-footer clearfix">
+                        <ul class="pagination pagination-sm no-margin pull-right">
+                            <li><a href="#">&laquo;</a></li>
+                            <li><a href="#">1</a></li>
+                            <li><a href="#">2</a></li>
+                            <li><a href="#">3</a></li>
+                            <li><a href="#">&raquo;</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <!-- /.box -->
+            </div>
+        </div>
+        
+        <!-- Tax Payer Analytics -->
+        <div class="row">
+            <div class="col-md-8">
+                <div class="box box-primary">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Tax Payer Growth</h3>
+                    </div>
+                    <div class="box-body">
+                        <canvas id="taxPayerGrowthChart" style="height: 300px;"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="box box-info">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Tax Payer Status</h3>
+                    </div>
+                    <div class="box-body">
+                        <canvas id="taxPayerStatusChart" style="height: 250px;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="box box-success">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Top Tax Payers by Revenue</h3>
+                    </div>
+                    <div class="box-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>TIN</th>
+                                        <th>Name</th>
+                                        <th>Revenue</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="topTaxPayer : ${topTaxPayers}">
+                                        <td th:text="${topTaxPayer.tin}">123456789</td>
+                                        <td th:text="${topTaxPayer.taxPayerName}">Tax Payer Name</td>
+                                        <td th:text="${#numbers.formatDecimal(topTaxPayer.revenue, 0, 2)}">0.00</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="box box-warning">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Tax Payer Categories</h3>
+                    </div>
+                    <div class="box-body">
+                        <canvas id="taxPayerCategoryChart" style="height: 200px;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Tax Payer Modal -->
+    <div class="modal fade" id="addTaxPayerModal" tabindex="-1" role="dialog" aria-labelledby="addTaxPayerModalLabel">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title" id="addTaxPayerModalLabel">Add New Tax Payer</h4>
+                </div>
+                <div class="modal-body">
+                    <form id="addTaxPayerForm">
+                        <div class="form-group">
+                            <label for="tin">TIN</label>
+                            <input type="text" class="form-control" id="tin" name="tin" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="taxPayerName">Tax Payer Name</label>
+                            <input type="text" class="form-control" id="taxPayerName" name="taxPayerName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="businessName">Business Name</label>
+                            <input type="text" class="form-control" id="businessName" name="businessName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="businessAddress">Business Address</label>
+                            <textarea class="form-control" id="businessAddress" name="businessAddress" rows="3" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" class="form-control" id="email" name="email">
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone</label>
+                            <input type="text" class="form-control" id="phone" name="phone">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" id="saveTaxPayerBtn">Save Tax Payer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        $(document).ready(function() {
+            // Initialize DataTables
+            $('#taxpayersTable').DataTable({
+                "paging": true,
+                "lengthChange": true,
+                "searching": true,
+                "ordering": true,
+                "info": true,
+                "autoWidth": false
+            });
+            
+            // Tax Payer Growth Chart
+            var growthCtx = document.getElementById('taxPayerGrowthChart').getContext('2d');
+            var growthChart = new Chart(growthCtx, {
+                type: 'line',
+                data: {
+                    labels: [['${taxPayerGrowthLabels}'] != 'null' ? [[${taxPayerGrowthLabels}]] : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun']],
+                    datasets: [{
+                        label: 'New Tax Payers',
+                        data: [['${taxPayerGrowthData}'] != 'null' ? [[${taxPayerGrowthData}]] : [12, 19, 3, 5, 2, 3]],
+                        borderColor: 'rgba(59, 119, 159, 0.8)',
+                        backgroundColor: 'rgba(59, 119, 159, 0.1)',
+                        borderWidth: 2,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+            
+            // Tax Payer Status Chart
+            var statusCtx = document.getElementById('taxPayerStatusChart').getContext('2d');
+            var statusChart = new Chart(statusCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Active', 'Pending', 'Suspended'],
+                    datasets: [{
+                        data: [['${taxPayerStatusData}'] != 'null' ? [[${taxPayerStatusData}]] : [25, 3, 2]],
+                        backgroundColor: [
+                            '#00a65a',
+                            '#f39c12',
+                            '#dd4b39'
+                        ],
+                        borderColor: [
+                            'rgba(0, 0, 0, 0.1)',
+                            'rgba(0, 0, 0, 0.1)',
+                            'rgba(0, 0, 0, 0.1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+            
+            // Tax Payer Category Chart
+            var categoryCtx = document.getElementById('taxPayerCategoryChart').getContext('2d');
+            var categoryChart = new Chart(categoryCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Retail', 'Service', 'Manufacturing', 'Agriculture'],
+                    datasets: [{
+                        label: 'Number of Tax Payers',
+                        data: [['${taxPayerCategoryData}'] != 'null' ? [[${taxPayerCategoryData}]] : [15, 8, 5, 2]],
+                        backgroundColor: [
+                            'rgba(210, 214, 222, 0.8)',
+                            'rgba(60, 141, 188, 0.8)',
+                            'rgba(0, 166, 90, 0.8)',
+                            'rgba(245, 105, 84, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(210, 214, 222, 1)',
+                            'rgba(60, 141, 188, 1)',
+                            'rgba(0, 166, 90, 1)',
+                            'rgba(245, 105, 84, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+            
+            // Save Tax Payer button event
+            $('#saveTaxPayerBtn').click(function() {
+                // TODO: Implement tax payer save functionality
+                alert('Tax Payer save functionality would be implemented here');
+                $('#addTaxPayerModal').modal('hide');
+            });
+        });
+        /*]]>*/
+    </script>
+</body>
+</html>

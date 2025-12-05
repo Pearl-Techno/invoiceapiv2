@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::#content})}">
+<head>
+    <title>Users - Invoice Management System</title>
+</head>
+<body>
+    <div id="content">
+        <div class="row">
+            <div class="col-xs-12">
+                <div class="box">
+                    <div class="box-header">
+                        <h3 class="box-title">User Management</h3>
+                        <div class="box-tools">
+                            <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#addUserModal">
+                                <i class="fa fa-plus"></i> Add User
+                            </button>
+                        </div>
+                    </div>
+                    <!-- /.box-header -->
+                    <div class="box-body table-responsive no-padding">
+                        <table class="table table-hover" id="usersTable">
+                            <thead>
+                                <tr>
+                                    <th>Username</th>
+                                    <th>Full Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Last Login</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="user : ${users}">
+                                    <td th:text="${user.username}">johndoe</td>
+                                    <td th:text="${user.fullName ?: user.username}">John Doe</td>
+                                    <td th:text="${user.email}">john@example.com</td>
+                                    <td>
+                                        <span class="label label-primary" th:if="${user.role == 'ADMIN'}">Admin</span>
+                                        <span class="label label-info" th:if="${user.role == 'USER'}">User</span>
+                                    </td>
+                                    <td>
+                                        <span class="label label-success" th:if="${user.enabled}">Active</span>
+                                        <span class="label label-warning" th:unless="${user.enabled}">Inactive</span>
+                                    </td>
+                                    <td th:text="${#dates.format(user.lastLogin, 'yyyy-MM-dd HH:mm')}">2023-01-01 10:00</td>
+                                    <td>
+                                        <a href="#" class="btn btn-xs btn-primary">View</a>
+                                        <a href="#" class="btn btn-xs btn-info">Edit</a>
+                                        <a href="#" class="btn btn-xs btn-danger">Delete</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- /.box-body -->
+                    <div class="box-footer clearfix">
+                        <ul class="pagination pagination-sm no-margin pull-right">
+                            <li><a href="#">&laquo;</a></li>
+                            <li><a href="#">1</a></li>
+                            <li><a href="#">2</a></li>
+                            <li><a href="#">3</a></li>
+                            <li><a href="#">&raquo;</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <!-- /.box -->
+            </div>
+        </div>
+        
+        <!-- User Analytics -->
+        <div class="row">
+            <div class="col-md-8">
+                <div class="box box-primary">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">User Activity</h3>
+                    </div>
+                    <div class="box-body">
+                        <canvas id="userActivityChart" style="height: 300px;"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="box box-info">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">User Roles</h3>
+                    </div>
+                    <div class="box-body">
+                        <canvas id="userRolesChart" style="height: 250px;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="box box-success">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Recent Activity</h3>
+                    </div>
+                    <div class="box-body">
+                        <ul class="list-unstyled">
+                            <li th:each="activity : ${recentActivity}">
+                                <i class="fa fa-user bg-green"></i>
+                                <div class="timeline-item">
+                                    <h4 class="timeline-header no-border" th:text="${activity.description}">User logged in</h4>
+                                    <div class="timeline-body" th:text="${#dates.format(activity.timestamp, 'yyyy-MM-dd HH:mm')}">2023-01-01 10:00</div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="box box-warning">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">User Status</h3>
+                    </div>
+                    <div class="box-body">
+                        <canvas id="userStatusChart" style="height: 200px;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div class="modal fade" id="addUserModal" tabindex="-1" role="dialog" aria-labelledby="addUserModalLabel">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title" id="addUserModalLabel">Add New User</h4>
+                </div>
+                <div class="modal-body">
+                    <form id="addUserForm">
+                        <div class="form-group">
+                            <label for="username">Username</label>
+                            <input type="text" class="form-control" id="username" name="username" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="fullName">Full Name</label>
+                            <input type="text" class="form-control" id="fullName" name="fullName">
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" class="form-control" id="email" name="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="role">Role</label>
+                            <select class="form-control" id="role" name="role" required>
+                                <option value="USER">User</option>
+                                <option value="ADMIN">Admin</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="password">Password</label>
+                            <input type="password" class="form-control" id="password" name="password" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" id="saveUserBtn">Save User</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        $(document).ready(function() {
+            // Initialize DataTables
+            $('#usersTable').DataTable({
+                "paging": true,
+                "lengthChange": true,
+                "searching": true,
+                "ordering": true,
+                "info": true,
+                "autoWidth": false
+            });
+            
+            // User Activity Chart
+            var activityCtx = document.getElementById('userActivityChart').getContext('2d');
+            var activityChart = new Chart(activityCtx, {
+                type: 'line',
+                data: {
+                    labels: [['${userActivityLabels}'] != 'null' ? [[${userActivityLabels}]] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']],
+                    datasets: [{
+                        label: 'Active Users',
+                        data: [['${userActivityData}'] != 'null' ? [[${userActivityData}]] : [65, 59, 80, 81, 56, 55, 40]],
+                        borderColor: 'rgba(60, 141, 188, 0.8)',
+                        backgroundColor: 'rgba(60, 141, 188, 0.1)',
+                        borderWidth: 2,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+            
+            // User Roles Chart
+            var rolesCtx = document.getElementById('userRolesChart').getContext('2d');
+            var rolesChart = new Chart(rolesCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Admin', 'User'],
+                    datasets: [{
+                        data: [['${userRolesData}'] != 'null' ? [[${userRolesData}]] : [2, 8]],
+                        backgroundColor: [
+                            '#f39c12',
+                            '#00c0ef'
+                        ],
+                        borderColor: [
+                            'rgba(0, 0, 0, 0.1)',
+                            'rgba(0, 0, 0, 0.1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+            
+            // User Status Chart
+            var statusCtx = document.getElementById('userStatusChart').getContext('2d');
+            var statusChart = new Chart(statusCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Active', 'Inactive'],
+                    datasets: [{
+                        label: 'User Count',
+                        data: [['${userStatusData}'] != 'null' ? [[${userStatusData}]] : [8, 2]],
+                        backgroundColor: [
+                            'rgba(0, 166, 90, 0.8)',
+                            'rgba(221, 75, 57, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(0, 166, 90, 1)',
+                            'rgba(221, 75, 57, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+            
+            // Save User button event
+            $('#saveUserBtn').click(function() {
+                // TODO: Implement user save functionality
+                alert('User save functionality would be implemented here');
+                $('#addUserModal').modal('hide');
+            });
+        });
+        /*]]>*/
+    </script>
+</body>
+</html>
