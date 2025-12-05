@@ -1,0 +1,5 @@
+0:0:0:0:0:0:0:1 - - [05/Sep/2018:21:50:30 +0530] "POST /invoiceapi/save/receiveInvoicetDtls?MSN=KRAMW020180319000005&MTYP=B HTTP/1.1" 200 465 368
+0:0:0:0:0:0:0:1 - - [05/Sep/2018:21:59:33 +0530] "POST /invoiceapi/save/receiveInvoicetDtls?MSN=KRAMW020180319000005&MTYP=B HTTP/1.1" 200 465 367
+0:0:0:0:0:0:0:1 - - [05/Sep/2018:22:08:00 +0530] "POST /invoiceapi/save/receiveInvoicetDtls?MSN=KRAMW020180319000005&MTYP=B HTTP/1.1" 200 104 483
+0:0:0:0:0:0:0:1 - - [05/Sep/2018:22:09:51 +0530] "POST /invoiceapi/save/receiveInvoicetDtls?MSN=KRAMW020180319000005&MTYP=B HTTP/1.1" 200 144 155
+0:0:0:0:0:0:0:1 - - [05/Sep/2018:22:24:19 +0530] "POST /invoiceapi/save/receiveInvoicetDtls?MSN=KRAMW020180319000005&MTYP=B HTTP/1.1" 200 144 521

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error</title>
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            margin-top: 50px;
+        }
+
+        h1 {
+            color: #d9534f;
+        }
+
+        p {
+            font-size: 1.2em;
+        }
+
+        .footer {
+            margin-top: 50px;
+            color: gray;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>⚠️ Oops! Something went wrong.</h1>
+    <p th:text="'Error: ' + ${error}"></p>
+    <p th:text="'Status: ' + ${status}"></p>
+    <p th:text="'Message: ' + ${message}"></p>
+    <p th:text="'Timestamp: ' + ${#dates.format(timestamp, 'yyyy-MM-dd HH:mm:ss')}"></p>
+
+    <div class="footer">
+        <a href="/invoiceapi/">Go to Home</a>
+    </div>
+</body>
+
+</html>

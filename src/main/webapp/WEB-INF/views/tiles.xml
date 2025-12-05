@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+ 
+<!DOCTYPE tiles-definitions PUBLIC "-//Apache Software Foundation//DTD Tiles Configuration 3.0//EN" "http://tiles.apache.org/dtds/tiles-config_3_0.dtd">  
+ 
+<tiles-definitions>  
+    <definition name="basedefinition" template="/WEB-INF/views/layout.jsp">  
+        <put-attribute name="title" value="" />  
+        <put-attribute name="header" value="/WEB-INF/views/header.jsp" />  
+        <put-attribute name="menu" value="/WEB-INF/views/menu.jsp" />
+        <put-attribute name="footer" value="/WEB-INF/views/footer.jsp" />
+        <put-attribute name="body" value="" />    
+    </definition>  
+  
+  <definition name="login"  template="/WEB-INF/views/index.jsp">
+  	<put-attribute name="body" value="" />    		
+  </definition>
+  
+  <definition name="dashboard" extends="basedefinition">
+  		<put-attribute name="title" value="Dashboard" />
+  		<put-attribute name="body" value="/WEB-INF/views/_dashboard.jsp" />
+  </definition>
+  
+  <definition name="listjson" extends="basedefinition">
+  		<put-attribute name="title" value="JSON" />
+  		<put-attribute name="body" value="/WEB-INF/views/listJson.jsp" />
+  </definition>
+  
+  <definition name="invoiceReport" extends="basedefinition">
+  		<put-attribute name="title" value="Invoice Report" />
+  		<put-attribute name="body" value="/WEB-INF/views/invoiceReport.jsp" />
+  </definition>
+  
+  <definition name="provisionalVATReturnReportCriteria" extends="basedefinition">
+  		<put-attribute name="title" value="Provisional VAT Return Report" />
+  		<put-attribute name="body" value="/WEB-INF/views/provisionalVATReturnReportCriteria.jsp" />
+  </definition>
+  
+  <definition name="provisionalVATReturnReport" extends="basedefinition">
+  		<put-attribute name="title" value="Provisional VAT Return Report" />
+  		<put-attribute name="body" value="/WEB-INF/views/provisionalVATReturnReport.jsp" />
+  </definition>
+  
+  <definition name="provisionalInvoiceReport" extends="basedefinition">
+  		<put-attribute name="title" value="Provisional Invoice Report" />
+  		<put-attribute name="body" value="/WEB-INF/views/provisionalInvoiceReport.jsp" />
+  </definition>
+  
+  <definition name="provisionalPurchaseInvoiceReport" extends="basedefinition">
+  		<put-attribute name="title" value="Provisional Purchase Invoice Report" />
+  		<put-attribute name="body" value="/WEB-INF/views/provisionalPurchaseInvoiceReport.jsp" />
+  </definition>
+   
+   <!-- definition name="*" extends="basedefinition">
+		<put-attribute name="body" value="/WEB-INF/views/{1}.jsp" />
+	</definition> -->
+	 
+    <!-- <definition name="contact" extends="base.definition">  
+        <put-attribute name="title" value="Contact Manager" />  
+        <put-attribute name="body" value="/WEB-INF/jsp/contact.jsp" />  
+    </definition>  
+  
+    <definition name="hello" extends="base.definition">  
+        <put-attribute name="title" value="Hello Spring MVC" />  
+        <put-attribute name="body" value="/WEB-INF/jsp/hello.jsp" />  
+    </definition>   -->
+  
+</tiles-definitions>  
