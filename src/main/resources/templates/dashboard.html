@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::#content})}">
+<head>
+    <title>Dashboard - Invoice Management System</title>
+</head>
+<body>
+    <div id="content">
+        <!-- Small boxes (Stat box) -->
+        <div class="row">
+            <div class="col-lg-3 col-xs-6">
+                <!-- small box -->
+                <div class="small-box bg-aqua">
+                    <div class="inner">
+                        <h3 th:text="${totalInvoices} ?: 0">0</h3>
+                        <p>Total Invoices</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fa fa-file-text"></i>
+                    </div>
+                    <a href="/invoices" class="small-box-footer">More info <i class="fa fa-arrow-circle-right"></i></a>
+                </div>
+            </div>
+            <!-- ./col -->
+            <div class="col-lg-3 col-xs-6">
+                <!-- small box -->
+                <div class="small-box bg-green">
+                    <div class="inner">
+                        <h3 th:text="${totalDevices} ?: 0">0</h3>
+                        <p>Active Devices</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fa fa-laptop"></i>
+                    </div>
+                    <a href="/devices" class="small-box-footer">More info <i class="fa fa-arrow-circle-right"></i></a>
+                </div>
+            </div>
+            <!-- ./col -->
+            <div class="col-lg-3 col-xs-6">
+                <!-- small box -->
+                <div class="small-box bg-yellow">
+                    <div class="inner">
+                        <h3 th:text="${totalTaxPayers} ?: 0">0</h3>
+                        <p>Tax Payers</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fa fa-users"></i>
+                    </div>
+                    <a href="/taxpayers" class="small-box-footer">More info <i class="fa fa-arrow-circle-right"></i></a>
+                </div>
+            </div>
+            <!-- ./col -->
+            <div class="col-lg-3 col-xs-6">
+                <!-- small box -->
+                <div class="small-box bg-red">
+                    <div class="inner">
+                        <h3 th:text="${totalRevenue} ?: '0.00'">0.00</h3>
+                        <p>Total Revenue</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fa fa-money"></i>
+                    </div>
+                    <a href="/reports" class="small-box-footer">More info <i class="fa fa-arrow-circle-right"></i></a>
+                </div>
+            </div>
+            <!-- ./col -->
+        </div>
+        <!-- /.row -->
+
+        <!-- Main row -->
+        <div class="row">
+            <!-- Left col -->
+            <section class="col-lg-8 connectedSortable">
+                <!-- Revenue and Invoice Trends -->
+                <div class="box box-primary">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Revenue & Invoice Trends</h3>
+                        <div class="box-tools pull-right">
+                            <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+                        </div>
+                    </div>
+                    <div class="box-body">
+                        <div class="chart">
+                            <canvas id="revenueChart" style="height: 300px;"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Recent Invoices -->
+                <div class="box box-info">
+                    <div class="box-header">
+                        <h3 class="box-title">Recent Invoices</h3>
+                        <div class="box-tools pull-right">
+                            <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+                        </div>
+                    </div>
+                    <div class="box-body">
+                        <table class="table table-bordered table-striped" id="recentInvoicesTable">
+                            <thead>
+                                <tr>
+                                    <th>Invoice No</th>
+                                    <th>TIN</th>
+                                    <th>Date</th>
+                                    <th>Amount</th>
+                                    <th>Tax</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="invoice : ${recentInvoices}">
+                                    <td th:text="${invoice.invoiceNo}">INV-001</td>
+                                    <td th:text="${invoice.tin}">123456789</td>
+                                    <td th:text="${#dates.format(invoice.invoiceDate, 'yyyy-MM-dd HH:mm')}">2023-01-01</td>
+                                    <td th:text="${#numbers.formatDecimal(invoice.totalAmount, 0, 2)}">0.00</td>
+                                    <td th:text="${#numbers.formatDecimal(invoice.taxAmount, 0, 2)}">0.00</td>
+                                    <td>
+                                        <span class="label label-success" th:if="${invoice.status == 'PROCESSED'}">Processed</span>
+                                        <span class="label label-warning" th:if="${invoice.status == 'PENDING'}">Pending</span>
+                                        <span class="label label-danger" th:if="${invoice.status == 'FAILED'}">Failed</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            <!-- /.Left col -->
+            
+            <!-- Right col -->
+            <section class="col-lg-4 connectedSortable">
+                <!-- Device Status -->
+                <div class="box box-success">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Device Status</h3>
+                        <div class="box-tools pull-right">
+                            <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+                        </div>
+                    </div>
+                    <div class="box-body">
+                        <canvas id="deviceStatusChart" style="height: 200px;"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Tax Payer Distribution -->
+                <div class="box box-warning">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Tax Payer Distribution</h3>
+                        <div class="box-tools pull-right">
+                            <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+                        </div>
+                    </div>
+                    <div class="box-body">
+                        <canvas id="taxPayerChart" style="height: 200px;"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Quick Stats -->
+                <div class="box box-default">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Quick Stats</h3>
+                    </div>
+                    <div class="box-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="info-box bg-aqua">
+                                    <span class="info-box-icon"><i class="fa fa-file-text-o"></i></span>
+                                    <div class="info-box-content">
+                                        <span class="info-box-text">Today's Invoices</span>
+                                        <span class="info-box-number" th:text="${todayInvoices} ?: 0">0</span>
+                                        <div class="progress">
+                                            <div class="progress-bar" style="width: 70%"></div>
+                                        </div>
+                                        <span class="progress-description">Compared to yesterday</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="info-box bg-green">
+                                    <span class="info-box-icon"><i class="fa fa-money"></i></span>
+                                    <div class="info-box-content">
+                                        <span class="info-box-text">Today's Revenue</span>
+                                        <span class="info-box-number" th:text="${todayRevenue} ?: '0.00'">0.00</span>
+                                        <div class="progress">
+                                            <div class="progress-bar" style="width: 70%"></div>
+                                        </div>
+                                        <span class="progress-description">Compared to yesterday</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Additional quick stats -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="info-box bg-yellow">
+                                    <span class="info-box-icon"><i class="fa fa-calculator"></i></span>
+                                    <div class="info-box-content">
+                                        <span class="info-box-text">Avg. Invoice</span>
+                                        <span class="info-box-number" th:text="${avgInvoiceValue} ?: '0.00'">0.00</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="info-box bg-purple">
+                                    <span class="info-box-icon"><i class="fa fa-bar-chart"></i></span>
+                                    <div class="info-box-content">
+                                        <span class="info-box-text">Tax Rate</span>
+                                        <span class="info-box-number" th:text="${avgTaxRate} ?: '0.0' + '%'">0.0%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Top Tax Payers -->
+                <div class="box box-primary">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Top Tax Payers</h3>
+                        <div class="box-tools pull-right">
+                            <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+                        </div>
+                    </div>
+                    <div class="box-body">
+                        <div class="table-responsive">
+                            <table class="table no-margin">
+                                <thead>
+                                    <tr>
+                                        <th>TIN</th>
+                                        <th>Business</th>
+                                        <th>Revenue</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="taxpayer : ${topTaxPayers}">
+                                        <td th:text="${taxpayer.tin}">123456789</td>
+                                        <td th:text="${taxpayer.businessName}">Business Name</td>
+                                        <td><b th:text="${#numbers.formatDecimal(taxpayer.revenue, 0, 2)}">0.00</b></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- right col -->
+        </div>
+        <!-- /.row (main row) -->
+    </div>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        $(document).ready(function() {
+            // Initialize DataTables
+            $('#recentInvoicesTable').DataTable({
+                "paging": true,
+                "lengthChange": false,
+                "searching": true,
+                "ordering": true,
+                "info": true,
+                "autoWidth": false
+            });
+            
+            // Revenue Chart - Combined line chart for revenue and invoice count
+            var revenueCtx = document.getElementById('revenueChart').getContext('2d');
+            var revenueChart = new Chart(revenueCtx, {
+                type: 'line',
+                data: {
+                    labels: [['${revenueLabels}'] != 'null' ? [[${revenueLabels}]] : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun']],
+                    datasets: [{
+                        label: 'Revenue',
+                        data: [['${revenueData}'] != 'null' ? [[${revenueData}]] : [12000, 19000, 15000, 18000, 21000, 17000]],
+                        borderColor: 'rgba(60, 141, 188, 0.8)',
+                        backgroundColor: 'rgba(60, 141, 188, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        yAxisID: 'y'
+                    }, {
+                        label: 'Invoice Count',
+                        data: [['${invoiceCountData}'] != 'null' ? [[${invoiceCountData}]] : [65, 59, 80, 81, 56, 55]],
+                        borderColor: 'rgba(210, 214, 222, 0.8)',
+                        backgroundColor: 'rgba(210, 214, 222, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        yAxisID: 'y1'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'Revenue'
+                            }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: 'Invoice Count'
+                            },
+                            grid: {
+                                drawOnChartArea: false
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Device Status Chart
+            var deviceCtx = document.getElementById('deviceStatusChart').getContext('2d');
+            var deviceChart = new Chart(deviceCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Active', 'Inactive', 'Pending'],
+                    datasets: [{
+                        data: [['${deviceStatusData}'] != 'null' ? [[${deviceStatusData}]] : [7, 2, 1]],
+                        backgroundColor: [
+                            '#00a65a',
+                            '#f56954',
+                            '#f39c12'
+                        ],
+                        borderColor: [
+                            'rgba(0, 0, 0, 0.1)',
+                            'rgba(0, 0, 0, 0.1)',
+                            'rgba(0, 0, 0, 0.1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+            
+            // Tax Payer Chart
+            var taxpayerCtx = document.getElementById('taxPayerChart').getContext('2d');
+            var taxpayerChart = new Chart(taxpayerCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['Registered', 'Pending', 'Suspended'],
+                    datasets: [{
+                        data: [['${taxPayerStatusData}'] != 'null' ? [[${taxPayerStatusData}]] : [25, 3, 2]],
+                        backgroundColor: [
+                            '#00c0ef',
+                            '#f39c12',
+                            '#dd4b39'
+                        ],
+                        borderColor: [
+                            'rgba(0, 0, 0, 0.1)',
+                            'rgba(0, 0, 0, 0.1)',
+                            'rgba(0, 0, 0, 0.1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        });
+        /*]]>*/
+    </script>
+</body>
+</html>

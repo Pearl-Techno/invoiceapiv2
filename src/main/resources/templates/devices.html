@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::#content})}">
+<head>
+    <title>Devices - Invoice Management System</title>
+</head>
+<body>
+    <div id="content">
+        <div class="row">
+            <div class="col-xs-12">
+                <div class="box">
+                    <div class="box-header">
+                        <h3 class="box-title">Device Management</h3>
+                        <div class="box-tools">
+                            <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#addDeviceModal">
+                                <i class="fa fa-plus"></i> Add Device
+                            </button>
+                        </div>
+                    </div>
+                    <!-- /.box-header -->
+                    <div class="box-body table-responsive no-padding">
+                        <table class="table table-hover" id="devicesTable">
+                            <thead>
+                                <tr>
+                                    <th>Device ID</th>
+                                    <th>MAC Address</th>
+                                    <th>TIN</th>
+                                    <th>Device Name</th>
+                                    <th>Device Type</th>
+                                    <th>Registration Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="device : ${devices}">
+                                    <td th:text="${device.deviceId}">DEV-001</td>
+                                    <td th:text="${device.macAddress}">AA:BB:CC:DD:EE:FF</td>
+                                    <td th:text="${device.tin}">123456789</td>
+                                    <td th:text="${device.deviceName}">Device Name</td>
+                                    <td th:text="${device.deviceType}">Type</td>
+                                    <td th:text="${#dates.format(device.registrationDate, 'yyyy-MM-dd')}">2023-01-01</td>
+                                    <td>
+                                        <span class="label label-success" th:if="${device.status == 'ACTIVE'}">Active</span>
+                                        <span class="label label-warning" th:if="${device.status == 'INACTIVE'}">Inactive</span>
+                                        <span class="label label-info" th:if="${device.status == 'PENDING'}">Pending</span>
+                                    </td>
+                                    <td>
+                                        <a href="#" class="btn btn-xs btn-primary">View</a>
+                                        <a href="#" class="btn btn-xs btn-info">Edit</a>
+                                        <a href="#" class="btn btn-xs btn-danger">Delete</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- /.box-body -->
+                    <div class="box-footer clearfix">
+                        <ul class="pagination pagination-sm no-margin pull-right">
+                            <li><a href="#">&laquo;</a></li>
+                            <li><a href="#">1</a></li>
+                            <li><a href="#">2</a></li>
+                            <li><a href="#">3</a></li>
+                            <li><a href="#">&raquo;</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <!-- /.box -->
+            </div>
+        </div>
+        
+        <!-- Device Analytics -->
+        <div class="row">
+            <div class="col-md-8">
+                <div class="box box-success">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Device Activity</h3>
+                    </div>
+                    <div class="box-body">
+                        <canvas id="deviceActivityChart" style="height: 300px;"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="box box-warning">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Device Status</h3>
+                    </div>
+                    <div class="box-body">
+                        <canvas id="deviceStatusChart" style="height: 250px;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Device Modal -->
+    <div class="modal fade" id="addDeviceModal" tabindex="-1" role="dialog" aria-labelledby="addDeviceModalLabel">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title" id="addDeviceModalLabel">Add New Device</h4>
+                </div>
+                <div class="modal-body">
+                    <form id="addDeviceForm">
+                        <div class="form-group">
+                            <label for="deviceId">Device ID</label>
+                            <input type="text" class="form-control" id="deviceId" name="deviceId" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="macAddress">MAC Address</label>
+                            <input type="text" class="form-control" id="macAddress" name="macAddress" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="tin">TIN</label>
+                            <input type="text" class="form-control" id="tin" name="tin" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="deviceName">Device Name</label>
+                            <input type="text" class="form-control" id="deviceName" name="deviceName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="deviceType">Device Type</label>
+                            <input type="text" class="form-control" id="deviceType" name="deviceType" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" id="saveDeviceBtn">Save Device</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        $(document).ready(function() {
+            // Initialize DataTables
+            $('#devicesTable').DataTable({
+                "paging": true,
+                "lengthChange": true,
+                "searching": true,
+                "ordering": true,
+                "info": true,
+                "autoWidth": false
+            });
+            
+            // Device Activity Chart
+            var deviceActivityCtx = document.getElementById('deviceActivityChart').getContext('2d');
+            var deviceActivityChart = new Chart(deviceActivityCtx, {
+                type: 'line',
+                data: {
+                    labels: [['${deviceActivityLabels}'] != 'null' ? [[${deviceActivityLabels}]] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']],
+                    datasets: [{
+                        label: 'Active Devices',
+                        data: [['${deviceActivityData}'] != 'null' ? [[${deviceActivityData}]] : [65, 59, 80, 81, 56, 55, 40]],
+                        borderColor: 'rgba(0, 166, 90, 0.8)',
+                        backgroundColor: 'rgba(0, 166, 90, 0.1)',
+                        borderWidth: 2,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+            
+            // Device Status Chart
+            var deviceStatusCtx = document.getElementById('deviceStatusChart').getContext('2d');
+            var deviceStatusChart = new Chart(deviceStatusCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Active', 'Inactive', 'Pending'],
+                    datasets: [{
+                        data: [['${deviceStatusData}'] != 'null' ? [[${deviceStatusData}]] : [7, 2, 1]],
+                        backgroundColor: [
+                            '#00a65a',
+                            '#f39c12',
+                            '#00c0ef'
+                        ],
+                        borderColor: [
+                            'rgba(0, 0, 0, 0.1)',
+                            'rgba(0, 0, 0, 0.1)',
+                            'rgba(0, 0, 0, 0.1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+            
+            // Save Device button event
+            $('#saveDeviceBtn').click(function() {
+                // TODO: Implement device save functionality
+                alert('Device save functionality would be implemented here');
+                $('#addDeviceModal').modal('hide');
+            });
+        });
+        /*]]>*/
+    </script>
+</body>
+</html>

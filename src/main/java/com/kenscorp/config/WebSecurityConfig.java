@@ -27,11 +27,11 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
                 .cors().and()
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(requests -> requests
-                        .antMatchers("/resources/**", "/login", "/loginme", "/error",
+                        .antMatchers("/resources/**", "/static/**", "/dist/**", "/plugins/**", "/bootstrap/**", "/login", "/loginme", "/error",
                                 "/save/receiveInvoicetDtls", "/save/receiveEODSummaryDtls",
                                 "/resetHandshaking")
                         .permitAll()
-                        .antMatchers("/", "/dashboard").authenticated()
+                        .antMatchers("/", "/dashboard", "/invoices", "/devices", "/reports", "/taxpayers", "/users", "/home").authenticated()
                         .antMatchers("/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .formLogin(login -> login
@@ -40,7 +40,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
                         .passwordParameter("password")
                         .permitAll()
                         .defaultSuccessUrl("/dashboard")
-                        .failureUrl("/?error=true"))
+                        .failureUrl("/login?error=true"))
                 .logout(logout -> logout
                         .logoutUrl("/logout")
                         .logoutSuccessUrl("/login")
